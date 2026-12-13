@@ -10,7 +10,7 @@ const POSES=[
  {k:'right',n:'Turn right',t:'Slowly turn your head about 45° to your right.',rot:1,tilt:0},
  {k:'up',n:'Chin up slightly',t:'Face forward and lift your chin a little.',rot:0,tilt:-1}
 ];
-const TIERS=['Tier 1','Tier 2','Tier 3','Tier 4','Tier 5'];
+const TIERS=['Tier I','Tier II','Tier III','Tier IV','Tier V'];
 const PEOPLE=[
  {n:'Maya',a:24,c:'Austin, TX',d:3,t:3,h:'#c98a5e',hair:'#2b1a12',bg:'#c9d2de',job:'Product designer',q:'A perfect Sunday is',ans:'farmers market, nap, then tacos.'},
  {n:'Jordan',a:27,c:'Austin, TX',d:6,t:3,h:'#8d5a3b',hair:'#120c08',bg:'#b8c4d4',job:'Nurse',q:'I geek out on',ans:'bouldering grades and hot sauce.'},
@@ -28,10 +28,16 @@ const S={dob:'',ageOk:false,agree:{read:false,bio:false,score:false,adult:false,
  prof:{name:'',bio:'',city:'Austin, TX',dist:25,ageMin:21,ageMax:32,seeking:'Everyone',likes:['Gym','Coffee','Travel'],photos:[]},
  feed:0,seen:[],plan:'free',scanLog:[],shift:0,viewTier:null,liked:[],blocked:[],matches:[],vault:[],sheet:null,toast:'',tab:'discover',screen:'age'};
 const SCREENS=[['age','Age check'],['terms','Terms and consent'],['tips','Scan tips'],['scan','Guided face scan'],['review','Approve photos'],['rate','Rating'],['result','Score and tier'],['profile','Create profile'],['discover','Match feed'],['matches','Matches'],['vault','Private scan vault'],['me','My profile and privacy'],['paywall','Subscription']];
-const avatar=(p,sz)=>`<svg viewBox="0 0 100 125" ${sz?`width="${sz}" height="${sz}"`:''} preserveAspectRatio="xMidYMid slice" aria-label="${esc(p.n)} sample photo"><rect width="100" height="125" fill="${p.bg}"/><circle cx="82" cy="18" r="30" fill="#fff" opacity=".25"/><path d="M14 125c2-26 18-36 36-36s34 10 36 36z" fill="${p.hair}" opacity=".9"/><path d="M42 80h16v14H42z" fill="${p.h}"/><ellipse cx="50" cy="56" rx="21" ry="26" fill="${p.h}"/><path d="M29 52c0-20 10-30 22-30s21 10 21 28c-4-9-12-14-22-14s-16 7-21 16z" fill="${p.hair}"/><ellipse cx="42" cy="58" rx="2.3" ry="2.6" fill="#1d1a2b"/><ellipse cx="58" cy="58" rx="2.3" ry="2.6" fill="#1d1a2b"/><path d="M43 70q7 5 14 0" stroke="#1d1a2b" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+const tone=n=>[...n].reduce((a,c)=>a+c.charCodeAt(0),0);
+const avatar=(p,sz)=>{const t=tone(p.n),id='a'+t+(sz||0),ang=(t*37)%360,l1=18+(t%5)*3,l2=6+(t%3)*2;return `<svg viewBox="0 0 100 125" ${sz?`width="${sz}" height="${sz}"`:''} preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(p.n)} sample photo"><defs><linearGradient id="${id}" gradientTransform="rotate(${ang%60+60} .5 .5)"><stop offset="0" stop-color="hsl(215 12% ${l1}%)"/><stop offset="1" stop-color="hsl(220 14% ${l2}%)"/></linearGradient><linearGradient id="${id}r" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".85" stop-color="#fff" stop-opacity=".0"/><stop offset="1" stop-color="#cfd8e3" stop-opacity=".55"/></linearGradient></defs><rect width="100" height="125" fill="url(#${id})"/><ellipse cx="62" cy="30" rx="40" ry="30" fill="#fff" opacity=".05"/><path d="M50 24c11.5 0 19.5 9.5 19.5 23 0 9.5-4 17.5-9.5 21.5v7c15 3.5 31 11 35 30v20H5v-20c4-19 20-26.5 35-30v-7c-5.5-4-9.5-12-9.5-21.5 0-13.5 8-23 19.5-23z" fill="#050607"/><path d="M50 24c11.5 0 19.5 9.5 19.5 23 0 9.5-4 17.5-9.5 21.5v7c15 3.5 31 11 35 30v20H5v-20c4-19 20-26.5 35-30v-7c-5.5-4-9.5-12-9.5-21.5 0-13.5 8-23 19.5-23z" fill="none" stroke="url(#${id}r)" stroke-width="1.1"/><path d="M0 0h100v125H0z" fill="none" stroke="#fff" stroke-opacity=".06"/></svg>`};
 const ME={n:'You',h:'#d9a27c',hair:'#3a2416',bg:'#d6dbe2'};
-const guide=p=>{const cx=50+p.rot*9,cy=46+p.tilt*4;return `<svg class="guide" viewBox="0 0 100 133"><defs><mask id="m"><rect width="100" height="133" fill="#fff"/><ellipse cx="${cx}" cy="${cy}" rx="${p.rot?24:27}" ry="35" fill="#000"/></mask></defs><rect width="100" height="133" fill="rgba(0,0,0,.45)" mask="url(#m)"/><ellipse cx="${cx}" cy="${cy}" rx="${p.rot?24:27}" ry="35" fill="none" stroke="#ffd23f" stroke-width="1.2" stroke-dasharray="3 2"/>${p.rot?`<path d="M${50-p.rot*30} 100 q${p.rot*-6} -6 ${p.rot*-12} 0" stroke="#fff" stroke-width="1.5" fill="none"/><path d="M${50-p.rot*42} 100 l${p.rot*4} -3 l0 6z" fill="#fff"/>`:''}${p.tilt?`<path d="M50 96 v-10 m-4 4 l4 -4 l4 4" stroke="#fff" stroke-width="1.5" fill="none"/>`:''}</svg>`};
-const sampleShot=(p,i)=>`<svg viewBox="0 0 100 133" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%"><rect width="100" height="133" fill="#3b3346"/><g transform="translate(${p.rot*8} ${p.tilt*-4})"><path d="M14 133c2-26 18-36 36-36s34 10 36 36z" fill="#5a4a66"/><ellipse cx="50" cy="48" rx="${p.rot?22:25}" ry="32" fill="${ME.h}"/><path d="M26 42c0-22 12-30 25-30s23 9 23 28c-5-9-13-14-24-14s-18 7-24 16z" fill="${ME.hair}"/><ellipse cx="${41+p.rot*5}" cy="${49+p.tilt}" rx="2.4" ry="2.7" fill="#1d1a2b"/><ellipse cx="${59+p.rot*5}" cy="${49+p.tilt}" rx="2.4" ry="2.7" fill="#1d1a2b"/><path d="M${43+p.rot*5} 64q7 ${p.smile?6:2} 14 0" stroke="#1d1a2b" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg>`;
+const guide=p=>{const cx=50+p.rot*9,cy=46+p.tilt*4;return `<svg class="guide" viewBox="0 0 100 133"><defs><mask id="m"><rect width="100" height="133" fill="#fff"/><ellipse cx="${cx}" cy="${cy}" rx="${p.rot?24:27}" ry="35" fill="#000"/></mask></defs><rect width="100" height="133" fill="rgba(5,6,8,.6)" mask="url(#m)"/><ellipse cx="${cx}" cy="${cy}" rx="${p.rot?24:27}" ry="35" fill="none" stroke="#e8ebef" stroke-width=".6"/>${p.rot?`<path d="M${50-p.rot*30} 100 q${p.rot*-6} -6 ${p.rot*-12} 0" stroke="#fff" stroke-width="1.5" fill="none"/><path d="M${50-p.rot*42} 100 l${p.rot*4} -3 l0 6z" fill="#fff"/>`:''}${p.tilt?`<path d="M50 96 v-10 m-4 4 l4 -4 l4 4" stroke="#fff" stroke-width="1.5" fill="none"/>`:''}</svg>`};
+const sampleShot=(p,i)=>`<div style="position:absolute;inset:0">${avatar({n:'You'+p.k})}</div>`;
+const gauge=v=>{const a0=135,sweep=270,cx=60,cy=60,r=50,pt=(a,rr)=>[cx+rr*Math.cos(a*Math.PI/180),cy+rr*Math.sin(a*Math.PI/180)];
+ const arc=(f)=>{const [x0,y0]=pt(a0,r),[x1,y1]=pt(a0+sweep*f,r);return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${sweep*f>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`};
+ let ticks='';for(let i=0;i<=50;i++){const a=a0+sweep*i/50,big=i%5===0,[x0,y0]=pt(a,big?40:43),[x1,y1]=pt(a,45);ticks+=`<line x1="${x0.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${x1.toFixed(2)}" y2="${y1.toFixed(2)}" stroke="${i/5<=v?'var(--ink)':'var(--line)'}" stroke-width="${big?.9:.4}"/>`}
+ let nums='';for(let i=2;i<=8;i+=2){const [x,y]=pt(a0+sweep*i/10,33);nums+=`<text x="${x.toFixed(1)}" y="${(y+1.6).toFixed(1)}" text-anchor="middle" font-size="4.2" fill="var(--mut)">${i}</text>`}
+ return `<svg viewBox="0 0 120 120" width="240" height="240" aria-hidden="true"><path d="${arc(1)}" fill="none" stroke="var(--line)" stroke-width="1"/><path d="${arc(v/10)}" fill="none" stroke="var(--acc)" stroke-width="2.2"/>${ticks}${nums}</svg>`};
 const capHTML=(p,c)=>c?.src?`<img src="${c.src}" alt="${esc(p.n)} capture">`:c?sampleShot(p):'';
 const go=s=>{if(s!=='scan')stopCam();S.screen=s;S.sheet=null;if(['discover','matches','vault','me'].includes(s))S.tab=s;render();app.scrollTop=0};
 const toast=m=>{S.toast=m;render();setTimeout(()=>{S.toast='';render()},2600)};
@@ -40,7 +46,7 @@ const allAgreed=()=>Object.values(S.agree).every(Boolean)&&S.sig.trim().length>3
 const today=()=>{const d=new Date();return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})};
 
 const V={
-age:()=>`<div class="hero"><svg class="logo" viewBox="0 0 120 40" aria-hidden="true"><ellipse cx="60" cy="20" rx="54" ry="13" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="60" cy="20" rx="54" ry="13" fill="none" stroke="currentColor" stroke-width="1" opacity=".35" transform="translate(0 4)"/></svg><h1>Full Halo</h1><p>Find your glow.</p></div>
+age:()=>`<div class="hero"><svg class="logo" viewBox="0 0 120 40" aria-hidden="true"><ellipse cx="60" cy="20" rx="54" ry="13" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><h1>Full Halo</h1><p>Find your glow.</p></div>
 <h2>First, how old are you?</h2><p>Full Halo is strictly for adults 18 and over.</p>
 <label class="lbl" for="dob">Date of birth</label><input type="date" id="dob" value="${esc(S.dob)}">
 ${S.dob&&age(S.dob)<18?`<p class="err" style="margin-top:10px">Sorry, you must be 18 or older to use Full Halo.</p>`:''}
@@ -73,7 +79,7 @@ ${S.sig.trim()?`<p class="sig" style="margin:8px 0 0">${esc(S.sig)}</p><p style=
 
 tips:()=>`<h2>Get ready for your scan</h2><p>We'll guide you through ${POSES.length} quick poses. Good photos give a fairer rating.</p>
 <div class="stage" style="aspect-ratio:4/3">${sampleShot(POSES[0])}${guide(POSES[0])}</div>
-<ul class="chks">${['Face a window or soft light, no harsh shadows','Remove glasses, hats and face filters','Pull hair back off your face','Hold the phone at eye level, arm\'s length, and allow camera access when asked','Neutral background, nobody else in frame'].map(t=>`<li><span>${t}</span><span class="pass">✓</span></li>`).join('')}</ul>
+<ul class="chks">${['Face a window or soft light, no harsh shadows','Remove glasses, hats and face filters','Pull hair back off your face','Hold the phone at eye level, arm\'s length, and allow camera access when asked','Neutral background, nobody else in frame'].map(t=>`<li><span>${t}</span></li>`).join('')}</ul>
 <button class="btn" id="startScan">Start scan</button>`,
 
 scan:()=>{const p=POSES[S.pose],c=S.caps[p.k];return `<div class="dots">${POSES.map((x,i)=>`<i class="${S.caps[x.k]?'done':i===S.pose?'on':''}"></i>`).join('')}</div>
@@ -93,21 +99,21 @@ return `<h2>Approve your photos</h2><p>Check each shot. Tap one to retake it.</p
 <button class="btn" id="submit" ${found?'':'disabled'}>Approve and get my rating</button>`},
 
 rate:()=>`<h2>Analyzing your scan</h2><div class="stage" style="aspect-ratio:4/3">${capHTML(POSES[0],S.caps.front)}<div class="scan"></div></div>
-<div class="anim" style="margin-top:14px">${['Mapping facial landmarks','Measuring symmetry','Comparing proportions','Combining all poses','Placing you in a tier'].map((t,i)=>`<i class="${i<S.step?'done':i===S.step?'on':''}">${i<S.step?'✓':'•'} ${t}</i>`).join('')}</div>`,
+<div class="anim" style="margin-top:14px">${['Mapping facial landmarks','Measuring symmetry','Comparing proportions','Combining all poses','Placing you in a tier'].map((t,i)=>`<i class="${i<S.step?'done':i===S.step?'on':''}">${t}</i>`).join('')}</div>`,
 
-result:()=>{const pct=S.score*10;return `<p style="text-align:center;color:var(--mut);margin:0">Your facial harmony rating</p>
-<div class="ring"><svg viewBox="0 0 100 100" width="190" height="190"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="50" cy="50" r="44" fill="none" stroke="var(--co)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${pct*2.765} 276.5" transform="rotate(-90 50 50)"/></svg><b>${S.score.toFixed(1)}<small>out of 10</small></b></div>
+result:()=>{return `<p class="kick" style="text-align:center">Your rating</p>
+<div class="ring">${gauge(S.score)}<b>${S.score.toFixed(1)}<small>Harmony / 10</small></b></div>
 <div class="tiers">${TIERS.map((t,i)=>`<div class="${i===S.tier?'on':''}">${t}</div>`).join('')}</div>
 <p style="text-align:center"><span class="badge">You're in ${TIERS[S.tier]}</span><br><span style="font-size:14px;color:var(--mut)">You'll be matched with people in ${TIERS[S.tier]}. Subscribers can browse other tiers.</span></p>
 <div class="bars">${S.sub.map(([n,v])=>`<div><div class="t"><span>${n}</span><b>${v.toFixed(1)}</b></div><div class="tr"><i style="width:${v*10}%"></i></div></div>`).join('')}</div>
 <div class="note">${S.simulated?'Tester shortcut: this score is simulated.':'Measured on your device from your front-facing photos.'} A rating from photos is a rough estimate of proportions and symmetry, and says nothing about your worth. Lighting and angle alone can move it.</div>
-<div class="note" style="background:${S.keep==='vault'?'var(--co2)':'#d7f5e6'};color:#1d1a2b">${S.keep==='vault'?'Your scan photos were saved to your private vault. Only you can see them.':'Your scan photos and face measurements have been permanently deleted. Only your score and tier are kept.'}</div>
+<div class="note" style="background:${S.keep==='vault'?'var(--co2)':'var(--co2)'}">${S.keep==='vault'?'Your scan photos were saved to your private vault. Only you can see them.':'Your scan photos and face measurements have been permanently deleted. Only your score and tier are kept.'}</div>
 <label class="chk"><input type="checkbox" id="showTier" ${S.showTier?'checked':''}><span>Show my tier badge on my profile</span></label>
 <button class="btn" id="toProfile">Create my profile</button>`},
 
 profile:()=>{const P=S.prof;return `<h2>Create your profile</h2>
 <span class="lbl">Photos (up to 6)</span>
-<div class="grid">${Array.from({length:6},(_,i)=>{const ph=P.photos[i];return ph?`<div class="tile">${ph.src?`<img src="${ph.src}" alt="Profile photo ${i+1}">`:avatar(ME)}<button class="x" data-rm="${i}" aria-label="Remove photo">✕</button></div>`:`<label class="tile" for="pf" style="display:grid;place-items:center;cursor:pointer;font-size:28px;color:var(--co)">+</label>`}).join('')}</div>
+<div class="grid">${Array.from({length:6},(_,i)=>{const ph=P.photos[i];return ph?`<div class="tile">${ph.src?`<img src="${ph.src}" alt="Profile photo ${i+1}">`:avatar(ME)}<button class="x" data-rm="${i}" aria-label="Remove photo">×</button></div>`:`<label class="tile" for="pf" style="display:grid;place-items:center;cursor:pointer;font-size:28px;color:var(--co)">+</label>`}).join('')}</div>
 <input type="file" id="pf" accept="image/*" multiple hidden>
 <button class="btn ghost" id="samplePics">Add a sample photo</button>
 <label class="lbl" for="pname">First name</label><input type="text" id="pname" value="${esc(P.name)}" placeholder="Your first name">
@@ -126,11 +132,11 @@ const bar=`<div class="tierbar">${TIERS.map((t,i)=>`<button data-vt="${i}" class
 const head=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Discover</h2><span class="badge">${PLANS[S.plan].n}</span></div>${bar}`;
 if(!p)return head+`<div class="note" style="margin-top:20px"><h3>You've seen everyone in ${TIERS[vt]} near you</h3><p style="margin:0">Check back as new people join, or browse other tiers.</p></div>${S.plan==='elite'?'':`<button class="btn" id="upTiers">Browse other tiers</button><p></p>`}<button class="btn sec" id="again">See ${TIERS[vt]} again</button>`;
 return head+`<p style="font-size:13px;color:var(--mut);margin:0 0 8px">Sample profiles · ${list.length} left in ${TIERS[vt]}</p>
-<div class="card"><div class="pic">${avatar(p)}<button class="more" data-more="${esc(p.n)}" aria-label="Block or report ${esc(p.n)}">⋯</button><div class="ov"><h2>${esc(p.n)}, ${p.a}</h2><span>${esc(p.job)} · ${p.d} mi away</span><br><span class="badge" style="margin-top:6px">${TIERS[p.t-1]}</span></div></div>
+<div class="card"><div class="pic">${avatar(p)}<button class="more" data-more="${esc(p.n)}" aria-label="Block or report ${esc(p.n)}"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg></button><div class="ov"><h2>${esc(p.n)}, ${p.a}</h2><span>${esc(p.job)} · ${p.d} mi away</span><br><span class="badge" style="margin-top:6px">${TIERS[p.t-1]}</span></div></div>
 <div class="prompt"><small>${esc(p.q)}</small><p>${esc(p.ans)}</p></div></div>
-<div class="acts"><button class="no" id="pass" aria-label="Pass">✕</button><button class="yes" id="like" aria-label="Like">♥</button></div>`},
+<div class="acts"><button class="no" id="pass">Pass</button><button class="yes" id="like">Like</button></div>`},
 
-matches:()=>`<h2>Matches</h2>${S.matches.length?`<div class="list">${S.matches.map(n=>{const p=PEOPLE.find(x=>x.n===n);return `<div class="it">${avatar(p,56)}<div style="flex:1"><b>${esc(p.n)}</b><br><span style="font-size:14px;color:var(--mut)">You matched. Say hi!</span></div><button class="more" style="position:static;background:var(--co2);color:var(--ink)" data-more="${esc(p.n)}" aria-label="Block or report ${esc(p.n)}">⋯</button></div>`}).join('')}</div>`:`<p>No matches yet. Like a few people in Discover.</p>`}`,
+matches:()=>`<h2>Matches</h2>${S.matches.length?`<div class="list">${S.matches.map(n=>{const p=PEOPLE.find(x=>x.n===n);return `<div class="it">${avatar(p,56)}<div style="flex:1"><b>${esc(p.n)}</b><br><span style="font-size:14px;color:var(--mut)">You matched. Say hi!</span></div><button class="more" style="position:static;background:var(--co2);color:var(--ink)" data-more="${esc(p.n)}" aria-label="Block or report ${esc(p.n)}"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg></button></div>`}).join('')}</div>`:`<p>No matches yet. Like a few people in Discover.</p>`}`,
 
 vault:()=>`<h2>Private scan vault</h2><p style="font-size:14px;color:var(--mut)">Only you can see this. It's never shown on your profile.</p>
 ${S.keep!=='vault'?`<div class="note">You chose to delete scans after grading, so nothing is stored here. You can switch this on before your next scan.</div><button class="btn sec" id="vaultOn">Keep future scans in my vault</button>`:
@@ -180,7 +186,7 @@ const canSee=t=>Math.abs(t-S.tier)<=PLANS[S.plan].reach;
 const pay=r=>{S.sheet={t:'pay',r,pick:S.plan==='free'?'plus':S.plan==='plus'?'elite':'elite'};render()};
 const tryScan=()=>{if(scansLeft()>0){S.caps={};S.pose=0;go('tips')}else pay('scans')};
 function ensureScore(){if(S.score!=null)return;S.simulated=true;const r=()=>Math.random();S.score=Math.round((5.6+r()*2.6)*10)/10;
- S.sub=[['Symmetry',0],['Proportions',0],['Eye area',0],['Jaw and chin',0],['Skin clarity',0]].map(([n])=>[n,Math.min(9.8,Math.max(4,S.score+(r()-.5)*2))]);
+ S.sub=[['Symmetry',0],['Facial thirds balance',0],['Lower face proportion',0],['Eye spacing',0],['Nose to eye balance',0]].map(([n])=>[n,Math.min(9.8,Math.max(4,S.score+(r()-.5)*2))]);
  S.tier=S.score<5.5?0:S.score<6.5?1:S.score<7.3?2:S.score<8?3:4}
 function fillDemo(){if(!S.scanLog.length)S.scanLog.push(now());if(age(S.dob)<18)S.dob='2000-05-14';S.scrolled=true;Object.keys(S.agree).forEach(k=>S.agree[k]=true);if(!S.sig)S.sig='Alex Sample';POSES.forEach(p=>{if(!S.caps[p.k])S.caps[p.k]={}});ensureScore();if(!S.prof.name)S.prof.name='Alex';if(!S.prof.photos.length)S.prof.photos.push({})}
 const tierOf=v=>v<5.5?0:v<6.5?1:v<7.3?2:v<8?3:4;
