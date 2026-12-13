@@ -1,0 +1,19 @@
+{
+  "name": "full-halo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/copy-wasm.js",
+    "dev": "vite",
+    "prebuild": "node scripts/copy-wasm.js",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.21"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
+}
